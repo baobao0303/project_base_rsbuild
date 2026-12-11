@@ -43,7 +43,8 @@ export function getSharedDependencies(isHost = false): Record<string, SharedDepe
     '@angular/cdk': { singleton: true, strictVersion: false, eager, requiredVersion: false },
     'rxjs': { singleton: true, strictVersion: false, eager, requiredVersion: false },
     'rxjs/operators': { singleton: true, strictVersion: false, eager, requiredVersion: false },
-    'zone.js': { singleton: true, strictVersion: false, eager, requiredVersion: false },
+    // Polyfills entry loads zone.js synchronously before main.ts's async boundary
+    'zone.js': { singleton: true, strictVersion: false, eager: true, requiredVersion: false },
   };
 }
 
@@ -71,6 +72,8 @@ export async function createFederatedConfig(options: RsbuildOptions) {
       outputPath: {
         base: `dist/${appDir}`,
         browser: `dist/${appDir}`,
+        server: `dist/${appDir}/server`,
+        media: 'media',
       },
       styles: [`./${appDir}/src/styles.scss`],
       assets: [],
