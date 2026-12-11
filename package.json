@@ -24,7 +24,8 @@
     "bundle:size": "node scripts/bundle-size.mjs",
     "workflow": "./scripts/run-mfe-workflow.sh",
     "benchmark": "node scripts/benchmark.mjs",
-    "preview:shell": "rsbuild preview --config apps/app-shell/rsbuild.config.ts"
+    "preview:shell": "rsbuild preview --config apps/app-shell/rsbuild.config.ts",
+    "postinstall": "node scripts/fix-windows-drive-letter.mjs"
   },
   "dependencies": {
     "@angular/animations": "~18.2.0",
@@ -47,6 +48,7 @@
     "@ng-rsbuild/plugin-angular": "^21.0.4",
     "@rsbuild/core": "^1.3.0",
     "@rsbuild/plugin-sass": "^1.5.3",
+    "@types/node": "^26.6.12",
     "@types/three": "^0.170.0",
     "concurrently": "^10.0.4",
     "sass": "^1.80.3",

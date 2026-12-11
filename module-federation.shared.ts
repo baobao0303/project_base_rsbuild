@@ -1,12 +1,6 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 import { createConfig, type PluginAngularOptions } from '@ng-rsbuild/plugin-angular';
 import type { RsbuildConfig } from '@rsbuild/core';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export type AppEnvironment = 'development' | 'staging' | 'qa' | 'production';
 
@@ -29,8 +23,9 @@ export interface RsbuildOptions {
   rsbuildConfigOverrides?: Partial<RsbuildConfig>;
 }
 
-export function getSharedDependencies(isHost = false): Record<string, SharedDependencyConfig> {
-  const eager = isHost;
+export function getSharedDependencies(_isHost = false): Record<string, SharedDependencyConfig> {
+  // Eager sharing ensures remotes can also boot standalone in dev/HMR without RUNTIME-006 or undefined consume factories
+  const eager = true;
   return {
     '@angular/core': { singleton: true, strictVersion: false, eager, requiredVersion: false },
     '@angular/common': { singleton: true, strictVersion: false, eager, requiredVersion: false },
@@ -43,8 +38,7 @@ export function getSharedDependencies(isHost = false): Record<string, SharedDepe
     '@angular/cdk': { singleton: true, strictVersion: false, eager, requiredVersion: false },
     'rxjs': { singleton: true, strictVersion: false, eager, requiredVersion: false },
     'rxjs/operators': { singleton: true, strictVersion: false, eager, requiredVersion: false },
-    // Polyfills entry loads zone.js synchronously before main.ts's async boundary
-    'zone.js': { singleton: true, strictVersion: false, eager: true, requiredVersion: false },
+    'zone.js': { singleton: true, strictVersion: false, eager, requiredVersion: false },
   };
 }
 
