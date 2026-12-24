@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MOCK_CUSTOMERS, CustomerRecord } from '../mock-data/customers-50k.data';
 
+type SortKey = 'creditScore' | 'lifetimeValue' | 'openDeals';
+
 @Component({
   selector: 'crm-customer-grid',
   standalone: true,
@@ -46,9 +48,9 @@ import { MOCK_CUSTOMERS, CustomerRecord } from '../mock-data/customers-50k.data'
               <th>Company</th>
               <th>Tier</th>
               <th>Province</th>
-              <th>Credit Score</th>
-              <th>LTV ($)</th>
-              <th>Open Deals</th>
+              <th class="sortable" (click)="toggleSort('creditScore')">Credit Score{{ sortIcon('creditScore') }}</th>
+              <th class="sortable" (click)="toggleSort('lifetimeValue')">LTV ($){{ sortIcon('lifetimeValue') }}</th>
+              <th class="sortable" (click)="toggleSort('openDeals')">Open Deals{{ sortIcon('openDeals') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -77,6 +79,8 @@ import { MOCK_CUSTOMERS, CustomerRecord } from '../mock-data/customers-50k.data'
   `,
   styles: [`
     .grid-page { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: #2563eb; }
     .toolbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
     .search-box { flex: 1; }
     .search-box input { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
@@ -126,16 +130,45 @@ export class CustomerGridComponent {
     });
   });
 
+  sortKey = signal<SortKey | null>(null);
+  sortDir = signal<1 | -1>(-1);
+
+  sortedCustomers = computed(() => {
+    const key = this.sortKey();
+    const rows = this.filteredCustomers();
+    if (!key) return rows;
+    const dir = this.sortDir();
+    return [...rows].sort((a, b) => (a[key] - b[key]) * dir);
+  });
+
   totalPages = computed(() => Math.ceil(this.filteredCustomers().length / this.pageSize) || 1);
 
   paginatedCustomers = computed(() => {
     const start = (this.currentPage() - 1) * this.pageSize;
-    return this.filteredCustomers().slice(start, start + this.pageSize);
+    return this.sortedCustomers().slice(start, start + this.pageSize);
   });
 
   totalLtv = computed(() => {
     return this.filteredCustomers().reduce((sum, c) => sum + c.lifetimeValue, 0);
   });
+
+  // Click 1: descending, click 2: ascending, click 3: back to original order.
+  toggleSort(key: SortKey) {
+    if (this.sortKey() !== key) {
+      this.sortKey.set(key);
+      this.sortDir.set(-1);
+    } else if (this.sortDir() === -1) {
+      this.sortDir.set(1);
+    } else {
+      this.sortKey.set(null);
+    }
+    this.currentPage.set(1);
+  }
+
+  sortIcon(key: SortKey) {
+    if (this.sortKey() !== key) return '';
+    return this.sortDir() === -1 ? ' ▼' : ' ▲';
+  }
 
   setPage(page: number) {
     if (page >= 1 && page <= this.totalPages()) {
@@ -144,7 +177,7 @@ export class CustomerGridComponent {
   }
 
   exportCSV() {
-    const data = this.filteredCustomers().slice(0, 1000);
+    const data = this.sortedCustomers().slice(0, 1000);
     const headers = 'ID,Name,Email,Company,Tier,Province,Score,LTV\n';
     const rows = data.map(d => `"${d.id}","${d.name}","${d.email}","${d.company}","${d.tier}","${d.province}",${d.creditScore},${d.lifetimeValue}`).join('\n');
     const blob = new Blob([headers + rows], { type: 'text/csv' });
