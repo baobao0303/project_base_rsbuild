@@ -4,6 +4,7 @@ import { AnalyticsDashboardComponent } from './features/analytics/analytics-dash
 import { CustomerGridComponent } from './features/customers/customer-grid.component';
 import { OlapSqlConsoleComponent } from './features/olap-sql/olap-sql-console.component';
 import { SpreadsheetMatrixComponent } from './features/spreadsheet/spreadsheet-matrix.component';
+import { TierSummaryComponent } from './features/tier-summary/tier-summary.component';
 
 @Component({
   selector: 'app-crm-root',
@@ -13,7 +14,8 @@ import { SpreadsheetMatrixComponent } from './features/spreadsheet/spreadsheet-m
     AnalyticsDashboardComponent,
     CustomerGridComponent,
     OlapSqlConsoleComponent,
-    SpreadsheetMatrixComponent
+    SpreadsheetMatrixComponent,
+    TierSummaryComponent
   ],
   template: `
     <div class="crm-container">
@@ -56,6 +58,14 @@ import { SpreadsheetMatrixComponent } from './features/spreadsheet/spreadsheet-m
             <span class="icon">📑</span>
             <span class="label">Spreadsheet Pivot Matrix</span>
           </button>
+          <button
+            class="pill-btn"
+            [class.active]="activeTab() === 'tiers'"
+            (click)="activeTab.set('tiers')"
+          >
+            <span class="icon">🏷️</span>
+            <span class="label">Tier Summary</span>
+          </button>
         </div>
       </div>
 
@@ -64,6 +74,7 @@ import { SpreadsheetMatrixComponent } from './features/spreadsheet/spreadsheet-m
         <crm-customer-grid *ngIf="activeTab() === 'customers'"></crm-customer-grid>
         <crm-olap-sql-console *ngIf="activeTab() === 'olap'"></crm-olap-sql-console>
         <crm-spreadsheet-matrix *ngIf="activeTab() === 'spreadsheet'"></crm-spreadsheet-matrix>
+        <crm-tier-summary *ngIf="activeTab() === 'tiers'"></crm-tier-summary>
       </div>
     </div>
   `,
@@ -131,5 +142,5 @@ import { SpreadsheetMatrixComponent } from './features/spreadsheet/spreadsheet-m
   `]
 })
 export class CrmRootComponent {
-  activeTab = signal<'analytics' | 'customers' | 'olap' | 'spreadsheet'>('analytics');
+  activeTab = signal<'analytics' | 'customers' | 'olap' | 'spreadsheet' | 'tiers'>('analytics');
 }
