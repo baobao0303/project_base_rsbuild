@@ -2,11 +2,12 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MOCK_TIMESERIES } from '../mock-data/timeseries-analytics.data';
 import { StatCardComponent } from '@libs/ui-kit';
+import { ReportCenterComponent } from '../report-center/report-center.component';
 
 @Component({
   selector: 'crm-analytics-dashboard',
   standalone: true,
-  imports: [CommonModule, StatCardComponent],
+  imports: [CommonModule, StatCardComponent, ReportCenterComponent],
   template: `
     <div class="analytics-page">
       <div class="kpi-grid">
@@ -83,6 +84,8 @@ import { StatCardComponent } from '@libs/ui-kit';
           </div>
         </div>
       </div>
+
+      <crm-report-center></crm-report-center>
     </div>
   `,
   styles: [`
