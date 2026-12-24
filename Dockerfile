@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package*.json .npmrc* ./
 # postinstall runs scripts/fix-windows-drive-letter.mjs, so it must exist before npm install
 COPY scripts ./scripts
-RUN npm install --legacy-peer-deps
+RUN npm ci --legacy-peer-deps
 
 # Copy source files
 COPY . .
